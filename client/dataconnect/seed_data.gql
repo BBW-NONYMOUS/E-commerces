@@ -1,0 +1,83 @@
+mutation CreateDemoData @transaction @auth(level: USER, insecureReason: "This is seed data. It is only accessible to authenticated users.") {
+  user_insertMany(data: [
+    {
+      id: "550e8400-e29b-41d4-a716-446655440000",
+      email: "testuser1@example.com",
+      passwordHash: "hashedpassword1",
+      createdAt: "2023-01-01T10:00:00Z",
+      displayName: "Test User One",
+      isSeller: false
+    },
+    {
+      id: "550e8400-e29b-41d4-a716-446655440001",
+      email: "testuser2@example.com",
+      passwordHash: "hashedpassword2",
+      createdAt: "2023-01-02T11:00:00Z",
+      displayName: "Test User Two",
+      isSeller: true
+    }
+  ])
+  product_insertMany(data: [
+    {
+      id: "550e8400-e29b-41d4-a716-446655440002",
+      seller: { id: "550e8400-e29b-41d4-a716-446655440001" },
+      name: "Awesome Gadget",
+      description: "A very awesome gadget for all your needs.",
+      price: 99.99,
+      stockQuantity: 100,
+      createdAt: "2023-01-03T12:00:00Z",
+      imageUrl: "https://example.com/gadget.jpg",
+      category: "Electronics"
+    },
+    {
+      id: "550e8400-e29b-41d4-a716-446655440003",
+      seller: { id: "550e8400-e29b-41d4-a716-446655440001" },
+      name: "Cool T-Shirt",
+      description: "A super cool t-shirt, 100% cotton.",
+      price: 25.00,
+      stockQuantity: 50,
+      createdAt: "2023-01-04T13:00:00Z",
+      imageUrl: "https://example.com/tshirt.jpg",
+      category: "Apparel"
+    }
+  ])
+  cartItem_insertMany(data: [
+    {
+      buyer: { id: "550e8400-e29b-41d4-a716-446655440000" },
+      product: { id: "550e8400-e29b-41d4-a716-446655440002" },
+      quantity: 1,
+      addedAt: "2023-01-05T14:00:00Z"
+    },
+    {
+      buyer: { id: "550e8400-e29b-41d4-a716-446655440000" },
+      product: { id: "550e8400-e29b-41d4-a716-446655440003" },
+      quantity: 2,
+      addedAt: "2023-01-05T14:15:00Z"
+    }
+  ])
+  order_insertMany(data: [
+    {
+      id: "550e8400-e29b-41d4-a716-446655440004",
+      buyer: { id: "550e8400-e29b-41d4-a716-446655440000" },
+      orderDate: "2023-01-06T15:00:00Z",
+      totalAmount: 149.99,
+      shippingAddress: "123 Main St, Anytown, USA",
+      status: "Processing",
+      trackingNumber: "TRK123456789"
+    }
+  ])
+  orderItem_insertMany(data: [
+    {
+      order: { id: "550e8400-e29b-41d4-a716-446655440004" },
+      product: { id: "550e8400-e29b-41d4-a716-446655440002" },
+      quantity: 1,
+      priceAtPurchase: 99.99
+    },
+    {
+      order: { id: "550e8400-e29b-41d4-a716-446655440004" },
+      product: { id: "550e8400-e29b-41d4-a716-446655440003" },
+      quantity: 2,
+      priceAtPurchase: 25.00
+    }
+  ])
+}

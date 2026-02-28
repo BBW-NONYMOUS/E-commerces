@@ -1,0 +1,47 @@
+query ListProductsByCategory($category: String) @auth(level: PUBLIC, insecureReason: "This operation is safe to expose to the public") {
+  products(where: {category: {eq: $category}}) {
+    id
+    name
+    description
+    price
+    imageUrl
+    seller {
+      displayName
+    }
+  }
+}
+
+mutation AddItemToCart($productId: UUID!, $quantity: Int!) @auth(level: USER, insecureReason: "This operation is safe to expose to all logged in users.") {
+  cartItem_insert(data: {
+    buyerId_expr: "auth.uid",
+    productId: $productId,
+    quantity: $quantity,
+    addedAt_expr: "request.time"
+  }) {
+    buyerId
+    productId
+  }
+}
+
+query GetMyCart @auth(level: USER, insecureReason: "This operation is safe to expose to all logged in users.") {
+  cartItems(where: {buyerId: {eq_expr: "auth.uid"}}) {
+    product {
+      name
+      price
+      imageUrl
+    }
+    quantity
+  }
+}
+
+mutation CreateNewOrder($shippingAddress: String!, $totalAmount: Float!, $items: [OrderItem_Data!]!) @auth(level: USER, insecureReason: "This operation is safe to expose to all logged in users.") {
+  order_insert(data: {
+    buyerId_expr: "auth.uid",
+    orderDate_expr: "request.time",
+    totalAmount: $totalAmount,
+    shippingAddress: $shippingAddress,
+    status: "Pending"
+  }) {
+    id
+  }
+}
